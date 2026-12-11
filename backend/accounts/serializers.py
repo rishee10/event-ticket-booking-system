@@ -27,6 +27,13 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         return attrs
 
+    def validate_email(self, value):
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(
+                "A user with this email already exists."
+            )
+        return value
+
     def create(self, validated_data):
         validated_data.pop("confirm_password")
 
