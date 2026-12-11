@@ -1,3 +1,97 @@
 from django.test import TestCase
 
-# Create your tests here.
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+
+class UserRegistrationTests(APITestCase):
+
+    def setUp(self):
+        self.register_url = "/api/auth/register"
+
+        self.user_data = {
+            "username": "testuser",
+            "email": "test@example.com",
+            "password": "TestPass123!",
+            "confirm_password": "TestPass123!"
+        }
+
+    def test_user_registration_success(self):
+        response = self.client.post(
+            self.register_url,
+            self.user_data,
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(
+            response.data["message"] == "User registered successfully"
+        )
+
+    def test_duplicate_username_registration(self):
+        self.client.post(
+            self.register_url,
+            self.user_data,
+            format="json"
+        )
+
+        response = self.client.post(
+            self.register_url,
+            self.user_data,
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_password_mismatch(self):
+        invalid_data = self.user_data.copy()
+        invalid_data["confirm_password"] = "DifferentPass123!"
+
+        response = self.client.post(
+            self.register_url,
+            invalid_data,
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class UserLoginTests(APITestCase):
+
+    def setUp(self):
+        self.login_url = "/api/auth/login"
+
+        from django.contrib.auth.models import User
+
+        User.objects.create_user(
+            username="testuser",
+            email="test@example.com",
+            password="TestPass123!"
+        )
+
+    def test_login_success(self):
+        response = self.client.post(
+            self.login_url,
+            {
+                "username": "testuser",
+                "password": "TestPass123!"
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("access", response.data)
+        self.assertIn("refresh", response.data)
+
+    def test_login_invalid_password(self):
+        response = self.client.post(
+            self.login_url,
+            {
+                "username": "testuser",
+                "password": "WrongPassword123!"
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
