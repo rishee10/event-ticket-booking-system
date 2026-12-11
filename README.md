@@ -186,6 +186,23 @@ I independently designed and implemented the core application logic, including:
 - API integration with the frontend.
 - Overall application flow and feature integration.
 
+## ScreenShots
+
+<img width="1917" height="971" alt="Screenshot 2026-12-11 190326" src="https://github.com/user-attachments/assets/539223b2-48d7-4beb-bc50-1510778637d9" />
+
+<img width="1917" height="962" alt="Screenshot 2026-12-11 190541" src="https://github.com/user-attachments/assets/79b6e37f-4ddb-431c-afe2-5c3a3658db8f" />
+
+<img width="1917" height="968" alt="Screenshot 2026-12-11 190431" src="https://github.com/user-attachments/assets/8e33d69b-b758-42fb-90cc-c32f7b5ed175" />
+
+
+<img width="1913" height="916" alt="Screenshot 2026-12-11 190420" src="https://github.com/user-attachments/assets/f9ceba07-1170-494d-bf00-51747616a370" />
+
+<img width="1917" height="917" alt="Screenshot 2026-12-11 190526" src="https://github.com/user-attachments/assets/f54ec3dc-8bbe-4588-8aa3-a0a88dd321d4" />
+
+<img width="1917" height="958" alt="Screenshot 2026-12-11 190443" src="https://github.com/user-attachments/assets/1b4ecd85-4309-4071-8bea-6489fe67ba90" />
+
+
+
 ### Reflection on AI Usage
 
 AI helped reduce time spent on repetitive boilerplate code and debugging, allowing me to focus more on understanding and implementing the application's functionality. It was particularly useful when troubleshooting authentication and test-related issues.
