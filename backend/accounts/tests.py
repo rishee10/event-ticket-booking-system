@@ -55,6 +55,23 @@ class UserRegistrationTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        
+    def test_duplicate_email_registration(self):
+        self.client.post(
+            self.register_url,
+            self.user_data,
+            format="json"
+        )
+
+        second_user = self.user_data.copy()
+        second_user["username"] = "anotheruser"
+
+        response = self.client.post(
+            self.register_url,
+            second_user,
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
 
 class UserLoginTests(APITestCase):
