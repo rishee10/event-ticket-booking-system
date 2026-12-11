@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events | EventBook</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="logo">EventBook</a>
+
+            <div class="nav-links" id="navLinks">
+                <a href="index.html">Events</a>
+                <a href="login.html" id="loginLink">Login</a>
+                <a href="register.html" id="registerLink">Register</a>
+                <a href="bookings.html" id="bookingsLink" hidden>My Bookings</a>
+                <a href="#" id="logoutLink" hidden>Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container dashboard">
+        <section class="page-heading">
+            <h1>Upcoming Events</h1>
+            <p>Find and book tickets for upcoming events.</p>
+        </section>
+
+        <section class="filter-section">
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label for="searchInput">Search</label>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Event name or venue"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="categoryFilter">Category</label>
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="concert">Concert</option>
+                        <option value="conference">Conference</option>
+                        <option value="sports">Sports</option>
+                        <option value="theatre">Theatre</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="minPrice">Minimum Price</label>
+                    <input
+                        type="number"
+                        id="minPrice"
+                        min="0"
+                        placeholder="Min ₹"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="maxPrice">Maximum Price</label>
+                    <input
+                        type="number"
+                        id="maxPrice"
+                        min="0"
+                        placeholder="Max ₹"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="startDate">From Date</label>
+                    <input type="date" id="startDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="endDate">To Date</label>
+                    <input type="date" id="endDate">
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button class="btn" id="searchButton">Search Events</button>
+                <button class="btn btn-secondary" id="resetButton">
+                    Reset Filters
+                </button>
+            </div>
+        </section>
+
+        <section class="events-section">
+            <div class="events-heading">
+                <h2>Available Events</h2>
+                <span id="eventCount"></span>
+            </div>
+
+            <div id="message"></div>
+
+            <div id="eventsContainer" class="events-grid">
+                <p>Loading events...</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/events.js"></script>
+</body>
+</html>
