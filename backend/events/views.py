@@ -6,7 +6,14 @@ from rest_framework.permissions import AllowAny
 from .models import Event
 from .serializers import EventSerializer
 from .permissions import IsAdminUserOrReadOnly
+from django.db.models import F
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAdminUser
+from rest_framework.response import Response
+from rest_framework import status
+from django.shortcuts import get_object_or_404
 
+from .serializers import AddSeatsSerializer, EventSerializer
 
 class EventListCreateView(generics.ListCreateAPIView):
 
@@ -70,3 +77,27 @@ class EventDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Event.objects.all()
     serializer_class = EventSerializer
     permission_classes = [IsAdminUserOrReadOnly]
+
+
+
+class AddSeatsView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        serializer = AddSeatsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        seats = serializer.validated_data["seats"]
+
+        event = get_object_or_404(Event, pk=pk)
+
+        Event.objects.filter(pk=event.pk).update(
+            seats_available=F("seats_available") + seats
+        )
+
+        event.refresh_from_db()
+
+        return Response(
+            EventSerializer(event).data,
+            status=status.HTTP_200_OK
+        )

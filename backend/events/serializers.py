@@ -66,3 +66,11 @@ class EventSerializer(serializers.ModelSerializer):
             )
 
         return value
+
+
+
+# from rest_framework import serializers
+
+
+class AddSeatsSerializer(serializers.Serializer):
+    seats = serializers.IntegerField(min_value=1)
