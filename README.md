@@ -72,8 +72,8 @@ event-ticket-booking/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd event-ticket-booking
+git clone https://github.com/rishee10/event-ticket-booking-system.git
+cd event-ticket-booking-system
 ```
 
 ### 2. Set up the backend
