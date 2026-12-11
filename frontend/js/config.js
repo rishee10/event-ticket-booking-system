@@ -6,7 +6,8 @@ const API_ENDPOINTS = {
     login: `${API_BASE_URL}/auth/login`,
     events: `${API_BASE_URL}/events`,
     eventSearch: `${API_BASE_URL}/events/search`,
-    myBookings: `${API_BASE_URL}/bookings/me`
+    myBookings: `${API_BASE_URL}/bookings/me`,
+    currentUser: `${API_BASE_URL}/auth/me`,
 };
 
 function getAccessToken() {

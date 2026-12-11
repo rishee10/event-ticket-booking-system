@@ -1,0 +1,41 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings | EventBook</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="index.html" class="logo">EventBook</a>
+
+            <div class="nav-links">
+                <a href="index.html">Events</a>
+                <a href="bookings.html">My Bookings</a>
+                <a href="#" id="logoutLink">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container dashboard">
+        <section class="page-heading">
+            <h1>My Bookings</h1>
+            <p>View and manage your event ticket bookings.</p>
+        </section>
+
+        <div id="message"></div>
+
+        <section id="bookingsContainer" class="bookings-list">
+            <p>Loading your bookings...</p>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/bookings.js"></script>
+</body>
+</html>
