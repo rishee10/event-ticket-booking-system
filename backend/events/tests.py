@@ -140,3 +140,195 @@ class EventAPITests(APITestCase):
             response.status_code,
             status.HTTP_400_BAD_REQUEST
         )
+    def create_test_event(self, event_code="EVT001", name="Python Conference",
+                          venue="Indore Convention Centre",
+                          category="conference", days=10,
+                          price="499.00", seats=100):
+
+        return {
+            "event_code": event_code,
+            "name": name,
+            "venue": venue,
+            "category": category,
+            "date_time": (
+            timezone.now() + timedelta(days=days)
+        ).isoformat(),
+        "ticket_price": price,
+        "seats_available": seats
+        }
+    
+    def test_search_events_by_name(self):
+        self.client.force_authenticate(user=self.admin_user)
+        event = self.create_test_event()
+        self.client.post(self.events_url, event, format="json")
+
+        response = self.client.get(
+            "/api/events/search",
+            {"name": "Python"}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        
+    def test_search_events_by_venue(self):
+        self.client.force_authenticate(user=self.admin_user)
+
+        event = self.create_test_event()
+        self.client.post(self.events_url, event, format="json")
+
+        response = self.client.get(
+            "/api/events/search",
+            {"venue": "Indore"}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        
+    def test_search_events_by_category(self):
+        self.client.force_authenticate(user=self.admin_user)
+
+        event = self.create_test_event()
+        self.client.post(self.events_url, event, format="json")
+
+        response = self.client.get(
+            "/api/events/search",
+            {"category": "conference"}
+        )
+        
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        
+    def test_filter_events_by_price_range(self):
+        self.client.force_authenticate(user=self.admin_user)
+        cheap_event = self.create_test_event(
+            event_code="EVT001", price="200.00"
+        )
+        
+        expensive_event = self.create_test_event(
+            event_code="EVT002", name="Tech Expo",
+            price="1000.00"
+        )
+
+        self.client.post(self.events_url, cheap_event, format="json")
+        self.client.post(self.events_url, expensive_event, format="json")
+
+        response = self.client.get(
+            "/api/events/search",
+            {"min_price": "100", "max_price": "500"}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["event_code"], "EVT001")
+        
+    def test_filter_events_by_date_range(self):
+        self.client.force_authenticate(user=self.admin_user)
+        event = self.create_test_event(days=10)
+        self.client.post(self.events_url, event, format="json")
+
+        today = timezone.localdate()
+        start_date = today + timedelta(days=5)
+        end_date = today + timedelta(days=15)
+
+        response = self.client.get(
+            "/api/events/search",
+            {
+                "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat()
+            }
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+
+
+    def test_admin_can_update_event(self):
+        self.client.force_authenticate(user=self.admin_user)
+        
+        event = self.client.post(
+            self.events_url,
+            self.create_test_event(),
+            format="json"
+        )
+
+        event_id = event.data["id"]
+
+        updated_data = self.create_test_event(
+            event_code="EVT001",
+            name="Updated Python Conference"
+        )
+
+        response = self.client.put(
+            f"/api/events/{event_id}",
+            updated_data,
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data["name"],
+            "Updated Python Conference"
+        )
+
+
+    def test_normal_user_cannot_update_event(self):
+        self.client.force_authenticate(user=self.admin_user)
+        
+        event = self.client.post(
+            self.events_url,
+            self.create_test_event(),
+            format="json"
+        )
+
+        self.client.force_authenticate(user=self.normal_user)
+
+        response = self.client.put(
+            f"/api/events/{event.data['id']}",
+            self.create_test_event(),
+            format="json"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN
+        )
+        
+    def test_admin_can_delete_event(self):
+        self.client.force_authenticate(user=self.admin_user)
+        
+        event = self.client.post(
+            self.events_url,
+            self.create_test_event(),
+            format="json"
+        )
+
+        response = self.client.delete(
+            f"/api/events/{event.data['id']}"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_204_NO_CONTENT
+        )
+        
+    def test_normal_user_cannot_delete_event(self):
+        self.client.force_authenticate(user=self.admin_user)
+        
+        event = self.client.post(
+            self.events_url,
+            self.create_test_event(),
+            format="json"
+        )
+
+        self.client.force_authenticate(user=self.normal_user)
+        
+        response = self.client.delete(
+            f"/api/events/{event.data['id']}"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN
+        )
+
+
