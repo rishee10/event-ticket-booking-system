@@ -112,3 +112,45 @@ class UserLoginTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+from rest_framework.test import APITestCase
+from django.contrib.auth.models import User
+
+class CurrentUserAPITests(APITestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="normaluser",
+            email="user@example.com",
+            password="testpassword123"
+        )
+
+        self.admin = User.objects.create_user(
+            username="adminuser",
+            email="admin@example.com",
+            password="testpassword123",
+            is_staff=True
+        )
+
+    def test_authenticated_user_can_get_profile(self):
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get("/api/auth/me")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["username"], "normaluser")
+        self.assertFalse(response.data["is_staff"])
+
+    def test_admin_can_get_profile(self):
+        self.client.force_authenticate(user=self.admin)
+
+        response = self.client.get("/api/auth/me")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["username"], "adminuser")
+        self.assertTrue(response.data["is_staff"])
+
+    def test_unauthenticated_user_cannot_get_profile(self):
+        response = self.client.get("/api/auth/me")
+
+        self.assertEqual(response.status_code, 401)
