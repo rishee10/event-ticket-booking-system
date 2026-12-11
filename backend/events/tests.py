@@ -761,3 +761,100 @@ class EventAPITests(APITestCase):
             response.status_code,
             status.HTTP_403_FORBIDDEN
         )
+        
+    def test_admin_can_add_seats(self):
+        self.client.force_authenticate(user=self.admin_user)
+        
+        event = self.client.post(
+            self.events_url,
+            self.create_test_event(seats=50),
+            format="json"
+        )
+
+        response = self.client.post(
+            f"/api/events/{event.data['id']}/add-seats",
+            {"seats": 20},
+            format="json"
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.assertEqual(response.data["seats_available"], 70)
+
+
+    def test_normal_user_cannot_add_seats(self):
+        
+        self.client.force_authenticate(user=self.admin_user)
+        
+        event = self.client.post(
+            self.events_url,
+            self.create_test_event(seats=50),
+            format="json"
+            
+            )
+
+        self.client.force_authenticate(user=self.normal_user)
+
+        response = self.client.post(
+            
+            f"/api/events/{event.data['id']}/add-seats",
+            {"seats": 20},
+            format="json"
+            )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN
+        )
+
+
+    def test_add_seats_rejects_zero_or_negative_value(self):
+        
+        self.client.force_authenticate(user=self.admin_user)
+        
+        event = self.client.post(
+            self.events_url,
+            self.create_test_event(seats=50),
+            format="json"
+        )
+
+        for seats in [0, -5]:
+            
+            response = self.client.post(
+                f"/api/events/{event.data['id']}/add-seats",
+                {"seats": seats},
+                format="json"
+                
+            )
+
+            self.assertEqual(
+                response.status_code,
+                status.HTTP_400_BAD_REQUEST
+            )
+
+
+    def test_unauthenticated_user_cannot_add_seats(self):
+        self.client.force_authenticate(user=self.admin_user)
+
+        event = self.client.post(
+            self.events_url,
+            self.create_test_event(seats=50),
+            format="json"
+            
+        )
+
+        self.client.force_authenticate(user=None)
+
+        response = self.client.post(
+            
+            f"/api/events/{event.data['id']}/add-seats",
+            {"seats": 20},
+            format="json"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED
+            
+        )
+
